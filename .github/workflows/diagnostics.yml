@@ -1,0 +1,17 @@
+name: Offline diagnostics
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run synthetic diagnostic tests
+        run: python3 -m unittest discover -s tests -v
