@@ -1,0 +1,84 @@
+name: Historical AVR emulation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avr-emulation.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Install AVR simulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y simavr
+          dpkg-query -W simavr
+          simavr --list-cores | grep -i atmega2560
+      - name: Download complete upstream firmware
+        run: |
+          mkdir -p evidence
+          url=https://firmware.ardupilot.org/Copter/stable-3.2.1/apm2-quad
+          curl --fail --location --retry 2 "$url/ArduCopter.hex" -o evidence/ArduCopter.hex
+          curl --fail --location --retry 2 "$url/git-version.txt" -o evidence/git-version.txt
+          sha256sum evidence/ArduCopter.hex | tee evidence/sha256.txt
+          cat evidence/git-version.txt
+      - name: Measure Intel HEX flash addresses
+        run: |
+          python3 - <<'PY' | tee evidence/flash.json
+          import json
+          from pathlib import Path
+          mem = {}
+          base = 0
+          eof = False
+          for line in Path("evidence/ArduCopter.hex").read_text().splitlines():
+              if not line.startswith(":") or eof:
+                  raise ValueError("Malformed record or trailing data")
+              r = bytes.fromhex(line[1:])
+              if len(r) != r[0]+5 or sum(r)%256:
+                  raise ValueError("Record length/checksum failure")
+              n, address, kind, data = r[0], int.from_bytes(r[1:3],"big"), r[3], r[4:-1]
+              if kind == 0:
+                  for i,b in enumerate(data):
+                      a = base + address + i
+                      if a in mem and mem[a] != b:
+                          raise ValueError("Conflicting address")
+                      mem[a] = b
+              elif kind == 1:
+                  eof = True
+              elif kind == 2:
+                  base = int.from_bytes(data,"big") << 4
+              elif kind == 4:
+                  base = int.from_bytes(data,"big") << 16
+              elif kind not in (3,5):
+                  raise ValueError("Unsupported record")
+          assert eof and mem and max(mem) < 262144
+          limit = 253952
+          result = dict(programmed_bytes=len(mem), highest_address=max(mem),
+                        image_span=max(mem)+1, physical_flash=262144,
+                        assumed_application_limit=limit,
+                        contiguous_headroom_under_assumption=limit-max(mem)-1,
+                        sram_bytes=8192, sram_used=None)
+          print(json.dumps(result, indent=2))
+          PY
+      - name: Run full historical image on bare ATmega2560
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=5s 15s simavr -m atmega2560 -f 16000000 evidence/ArduCopter.hex > evidence/emulator.log 2>&1
+          rc=$?
+          set -e
+          printf 'exit_code=%s\n' "$rc" | tee evidence/emulator-status.txt
+          cat evidence/emulator.log
+          echo 'Bare MCU smoke test only. No APM sensor models, no flight dynamics, no SRAM peak measurement. Timeout does not establish successful boot.' | tee -a evidence/emulator-status.txt
+          if [[ "$rc" != 0 && "$rc" != 124 ]]; then exit "$rc"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-avr-evidence
+          path: |
+            evidence/*.json
+            evidence/*.txt
+            evidence/*.log
