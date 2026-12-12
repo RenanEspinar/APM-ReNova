@@ -1,0 +1,80 @@
+name: Publish verified v1.0-RC1 bench prerelease
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-rc1.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v1.0-RC1
+      BUILD_SHA: 355fba0e6a2d3eb6585f180c9d64669f2e19cb00
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check verified build provenance
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48975254941" > "$RUNNER_TEMP/run.json"
+          jq -e --arg sha "$BUILD_SHA" '.conclusion=="success" and .head_sha==$sha' "$RUNNER_TEMP/run.json"
+          git fetch --depth 1 origin "$BUILD_SHA"
+          git diff --exit-code "$BUILD_SHA" "$GITHUB_SHA" -- experiments .github/workflows/renova-rc1.yml
+      - uses: actions/download-artifact@v4
+        with:
+          name: ReNova-RC1-read-only-bench-NOT-flight-validated
+          run-id: 48975254941
+          github-token: ${{ github.token }}
+          path: package/firmware
+      - uses: actions/download-artifact@v4
+        with:
+          name: renova-rc1-consolidated-bench-evidence
+          run-id: 48975254941
+          github-token: ${{ github.token }}
+          path: package/evidence
+      - name: Verify and package exact binary
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          hex=$(find package/firmware -name ArduCopter.hex -type f)
+          expected=$(awk '{print $1}' package/evidence/hex-sha256.txt)
+          actual=$(sha256sum "$hex" | awk '{print $1}')
+          test "$expected" = "$actual"
+          (cd package/firmware && zip -qr ../../release/APM-ReNova-v1.0-RC1-bench.zip .)
+          (cd package/evidence && zip -qr ../../release/APM-ReNova-v1.0-RC1-evidence.zip .)
+      - name: Archive corresponding patched upstream source
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" remote add origin https://github.com/ArduPilot/ardupilot.git
+          git -C "$RUNNER_TEMP/upstream" fetch --depth 1 origin 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
+          git -C "$RUNNER_TEMP/upstream" checkout --detach FETCH_HEAD
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install pymavlink==2.4.49
+          "$RUNNER_TEMP/venv/bin/python" experiments/integrate_renova_rc1.py "$RUNNER_TEMP/upstream"
+          mkdir -p "$RUNNER_TEMP/upstream/renova-build"
+          cp -r experiments "$RUNNER_TEMP/upstream/renova-build/"
+          cp .github/workflows/renova-rc1.yml README.md "$RUNNER_TEMP/upstream/renova-build/"
+          tar --exclude=.git -czf release/APM-ReNova-v1.0-RC1-corresponding-source.tar.gz -C "$RUNNER_TEMP" upstream
+          (cd release && sha256sum *.zip *.tar.gz > SHA256SUMS.txt)
+      - name: Publish prerelease (never mark stable)
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/notes.md" <<'EOF'
+          Experimental bench-only research candidate for APM 2.8 / ATmega2560, based on ArduCopter 3.2.1.
+
+          Startup banner: `ArduCopter V3.2.1 ReNova RC1`.
+          26 unsigned MAVLink 2 telemetry TX IDs on USB; read-only MAVLink 2 parameter requests; legacy MAVLink 1 paths preserved.
+          5,462 automated checks and 27 synthetic parameter sessions (7,488 recovered).
+          Flash: 245,232 B; static SRAM: 5,638 B; bare-MCU initialization free RAM: 1,954 B.
+
+          **Not flight validated. Do not connect actuators or propellers.** Full MAVLink 2, parameter writes over MAVLink 2 and physical GCS compatibility remain unverified or unimplemented.
+
+          Verified build: https://github.com/RenanEspinar/APM-ReNova/actions/runs/48975254941
+          Corresponding patched source, build scripts, evidence and checksums are included. Original upstream credits and licenses apply.
+          EOF
+          gh release create "$TAG" release/* --target "$GITHUB_SHA" --prerelease --title "APM-ReNova v1.0-RC1 — Bench Research" --notes-file "$RUNNER_TEMP/notes.md"
