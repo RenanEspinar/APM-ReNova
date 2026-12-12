@@ -43,7 +43,8 @@ uint8_t sender() { return msg.sysid; }
 void reset(uint8_t ch) { mavlink_reset_channel_status(ch); }
 void send_value(uint8_t ch,uint16_t space) {
     room=space; tx[ch].clear();
-    mavlink_msg_param_value_send((mavlink_channel_t)ch,"SYSID_THISMAV",1.0f,MAV_PARAM_TYPE_INT8,40,0);
+    const char param_id[16]="SYSID_THISMAV";
+    mavlink_msg_param_value_send((mavlink_channel_t)ch,param_id,1.0f,MAV_PARAM_TYPE_INT8,40,0);
 }
 int size(uint8_t ch) { return tx[ch].size(); }
 uint8_t at(uint8_t ch,uint16_t i) { return tx[ch][i]; }
