@@ -14,10 +14,18 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-avr avr-libc binutils-avr gawk make git simavr
-          mkdir -p "$RUNNER_TEMP/evidence"
-          avr-gcc --version | tee "$RUNNER_TEMP/evidence/toolchain.txt"
-          dpkg-query -W gcc-avr avr-libc binutils-avr gawk simavr >> "$RUNNER_TEMP/evidence/toolchain.txt"
+          sudo apt-get install -y gawk make git simavr
+          mkdir -p "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/legacy-avr"
+          archive="$RUNNER_TEMP/avr-gcc-4.8.1.tar.bz2"
+          curl -fLsS --retry 2 https://downloads.arduino.cc/tools/avr-gcc-4.8.1-arduino5-x86_64-pc-linux-gnu.tar.bz2 -o "$archive"
+          echo "9054fcc174397a419ba56c4ce1bfcbcad275a6a080cc144905acc9b0351ee9cc  $archive" | sha256sum -c
+          tar -xjf "$archive" -C "$RUNNER_TEMP/legacy-avr"
+          compiler=$(find "$RUNNER_TEMP/legacy-avr" -name avr-gcc -type f | head -n 1)
+          test -n "$compiler"
+          bindir=$(dirname "$compiler")
+          echo "$bindir" >> "$GITHUB_PATH"
+          "$compiler" --version | tee "$RUNNER_TEMP/evidence/toolchain.txt"
+          dpkg-query -W gawk simavr >> "$RUNNER_TEMP/evidence/toolchain.txt"
       - name: Fetch exact official firmware source
         run: |
           git init upstream
