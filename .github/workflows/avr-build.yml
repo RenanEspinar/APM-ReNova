@@ -1,0 +1,73 @@
+name: Full AVR baseline build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/avr-build.yml'
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr gawk make git simavr
+          mkdir -p "$RUNNER_TEMP/evidence"
+          avr-gcc --version | tee "$RUNNER_TEMP/evidence/toolchain.txt"
+          dpkg-query -W gcc-avr avr-libc binutils-avr gawk simavr >> "$RUNNER_TEMP/evidence/toolchain.txt"
+      - name: Fetch exact official firmware source
+        run: |
+          git init upstream
+          git -C upstream remote add origin https://github.com/ArduPilot/ardupilot.git
+          git -C upstream fetch --depth 1 origin 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
+          git -C upstream checkout --detach FETCH_HEAD
+          test "$(git -C upstream rev-parse HEAD)" = 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
+          git -C upstream rev-parse HEAD > "$RUNNER_TEMP/evidence/source.txt"
+          mkdir -p "$RUNNER_TEMP/arduino/hardware/arduino"
+          curl -fLsS --retry 2 https://raw.githubusercontent.com/arduino/Arduino/1.0.5/hardware/arduino/boards.txt -o "$RUNNER_TEMP/arduino/hardware/arduino/boards.txt"
+          sha256sum "$RUNNER_TEMP/arduino/hardware/arduino/boards.txt" >> "$RUNNER_TEMP/evidence/source.txt"
+      - name: Compile and link full unmodified ArduCopter
+        shell: bash
+        run: |
+          set -o pipefail
+          make -C upstream/ArduCopter configure
+          make -C upstream/ArduCopter -j2 apm2-quad ARDUINO="$RUNNER_TEMP/arduino" BUILDROOT="$RUNNER_TEMP/apm-build" 2>&1 | tee "$RUNNER_TEMP/evidence/build.log"
+      - name: Measure linked ELF sections
+        run: |
+          elf="$RUNNER_TEMP/apm-build/ArduCopter.elf"
+          test -s "$elf"
+          avr-size -A "$elf" | tee "$RUNNER_TEMP/evidence/sections.txt"
+          avr-size -C --mcu=atmega2560 "$elf" | tee "$RUNNER_TEMP/evidence/memory.txt"
+          avr-nm --size-sort -S "$elf" > "$RUNNER_TEMP/evidence/symbols.txt"
+          sha256sum "$RUNNER_TEMP/apm-build/ArduCopter.hex" > "$RUNNER_TEMP/evidence/hex-sha256.txt"
+          python3 - <<'PY'
+          import os, subprocess, pathlib, json
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          lines=subprocess.check_output(['avr-size','-A',str(root/'apm-build/ArduCopter.elf')],text=True).splitlines()
+          s={p[0]:int(p[1]) for line in lines if len(p:=line.split())>=3 and p[0].startswith('.') and p[1].isdigit()}
+          flash=s.get('.text',0)+s.get('.data',0)
+          static=s.get('.data',0)+s.get('.bss',0)+s.get('.noinit',0)
+          result={'flash_bytes':flash,'application_budget_conservative':253952,'static_sram_bytes':static,'sram_bytes':8192,'remaining_before_heap_and_stack':8192-static,'eeprom_section_bytes':s.get('.eeprom',0)}
+          print(json.dumps(result,indent=2))
+          (root/'evidence/memory.json').write_text(json.dumps(result,indent=2)+'\n')
+          assert flash <= 253952 and static < 8192
+          PY
+      - name: Bare MCU emulation of newly linked baseline
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=5s 15s simavr -m atmega2560 -f 16000000 "$RUNNER_TEMP/apm-build/ArduCopter.hex" > "$RUNNER_TEMP/evidence/emulation.log" 2>&1
+          rc=$?
+          set -e
+          cat "$RUNNER_TEMP/evidence/emulation.log"
+          echo "exit_code=$rc (timeout is not successful boot)" >> "$RUNNER_TEMP/evidence/emulation.log"
+          if [[ "$rc" != 0 && "$rc" != 124 ]]; then exit "$rc"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-build-evidence-not-flight-validated
+          path: |
+            ${{ runner.temp }}/evidence/
