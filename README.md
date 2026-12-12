@@ -2,26 +2,30 @@
 
 Legacy hardware. Modern connectivity.
 
-Independent experimental project to study recovery and ground-station interoperability of legacy APM 2.x AVR boards, starting with APM 2.8 and ArduCopter 3.2.1.
+Independent experimental project studying recovery and ground-station interoperability of legacy APM 2.x AVR boards, starting with APM 2.8 and ArduCopter 3.2.1.
 
-## Upstream
+## v1.0-RC1 — bench research prerelease
 
-- [ArduPilot](https://github.com/ArduPilot/ardupilot), original authors and contributors.
-- Baseline: [ArduCopter-3.2.1](https://github.com/ArduPilot/ardupilot/tree/ArduCopter-3.2.1), commit `03373d35c29d299356a3d80f262f335e8f100814`.
-- Original source and notices remain under their respective upstream licenses. This is not an official ArduPilot project.
+Firmware startup identification: `ArduCopter V3.2.1 ReNova RC1`.
 
-## Status
+- 26 legacy telemetry message IDs enabled for unsigned MAVLink 2 TX on USB, when sufficient UART space is available.
+- Read-only MAVLink 2 RX for parameter list/read; legacy MAVLink 1 paths retained.
+- CRC validation and recovery after 250 ms inactivity.
+- 5,462 automated wire/integration checks; 27 synthetic parameter transfer sessions, 7,488 parameters recovered.
+- Linked firmware: 245,232 bytes Flash, 5,638 bytes static SRAM. Bare MCU initialization: 1,954 bytes reported free RAM.
 
-Pre-alpha; no new flight firmware, no validated flight capability, no guarantee of compatibility with current ground stations. Bench tests must be performed without propellers or connected actuators.
+[Build and evidence](https://github.com/RenanEspinar/APM-ReNova/actions/runs/48975254941)
 
-## Roadmap
+Experimental **bench-only** candidate. Not flight validated. No claim of full MAVLink 2, Mission Planner or QGroundControl compatibility. No new MAVLink 2 write, mission or flight command handlers. Do not connect actuators or propellers for these tests.
 
-1. Identify USB, power and serial communication faults.
-2. Establish a reproducible historical build and measure AVR flash/RAM use.
-3. Inspect recorded MAVLink telemetry and document ground-station interoperability gaps.
-4. Evaluate compatibility changes independently of the flight control loop, using offline recordings and simulation.
-5. Publish validation evidence before considering any hardware release.
+## Source and attribution
 
-## Attribution
+- Upstream: [ArduPilot](https://github.com/ArduPilot/ardupilot), original authors and contributors.
+- Historical tag: [ArduCopter-3.2.1](https://github.com/ArduPilot/ardupilot/tree/ArduCopter-3.2.1), commit `03373d35c29d299356a3d80f262f335e8f100814`.
+- Exact upstream source used for this build: `36b405fb0b2b3ef77952e8c9f170dbcf1976cb30`.
+- ReNova build revision: `355fba0e6a2d3eb6585f180c9d64669f2e19cb00`.
+- Reproduction: see [RC1 workflow](.github/workflows/renova-rc1.yml) and integration scripts under `experiments/`. Original source and notices remain under their respective upstream licenses.
 
-ArduPilot and ArduCopter are upstream projects. APM-ReNova is an independent development effort; upstream contributions will be credited and license notices preserved.
+APM-ReNova is independent and is not an official ArduPilot project.
+
+<!-- ReNova project origin: Renan Espinar. -->
