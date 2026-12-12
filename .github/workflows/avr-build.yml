@@ -79,3 +79,13 @@ jobs:
           name: baseline-build-evidence-not-flight-validated
           path: |
             ${{ runner.temp }}/evidence/
+      - name: Archive baseline binaries for bench research
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ArduCopter-3.2.1-rebuilt-APM2-QUAD-bench-only
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/apm-build/ArduCopter.hex
+            ${{ runner.temp }}/apm-build/ArduCopter.elf
+            ${{ runner.temp }}/apm-build/ArduCopter.map
