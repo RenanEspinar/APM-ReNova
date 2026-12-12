@@ -1,0 +1,33 @@
+name: MAVLink2 telemetry codec probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'experiments/mavlink2_tx_probe.py'
+      - '.github/workflows/mavlink2-tx-probe.yml'
+permissions:
+  contents: read
+jobs:
+  codec:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install independent reference and AVR compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install pymavlink==2.4.49
+          avr-gcc --version
+      - name: Compare wire format and cross-compile isolated codec
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/probe"
+          "$RUNNER_TEMP/venv/bin/python" experiments/mavlink2_tx_probe.py --out "$RUNNER_TEMP/probe" | tee "$RUNNER_TEMP/probe/report.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mavlink2-telemetry-codec-probe-not-firmware
+          path: ${{ runner.temp }}/probe/
