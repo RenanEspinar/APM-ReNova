@@ -1,34 +1,27 @@
 # APM-ReNova
 
-Legacy hardware. Modern connectivity.
+Experimental ArduCopter 3.2.1 integration for APM 2.x / ATmega2560.
 
-Independent experimental research on ground-station interoperability of legacy APM 2.x AVR hardware, starting with APM 2.8 and ArduCopter 3.2.1.
+## ReNova 1.0 candidate: RC11 Full
 
-## Current candidate: v1.0-RC1
+**Bench candidate. Physical validation is pending. Not a stable or flight-approved release.**
 
-**Bench research only; not flight validated.** Keep actuators disconnected and remove propellers. This is a prerelease, not a stable flight firmware.
+RC11 continues RC10 Full on an independent branch. It adds the current Mission Planner six-position accelerometer handshake, bounded interaction timeouts, truthful calibration failure acknowledgements, scoped radio/compass setup and incoming MAVLink2 heartbeat handling. The RC9/10 integration chain and original APM2 build features are retained.
 
-- USB MAVLink 2 transmission allowlist: 26 message IDs; legacy MAVLink 1 paths retained.
-- MAVLink 2 reception: unsigned CRC-valid parameter read/list requests only.
-- Incomplete-frame recovery after 250 ms inactivity.
-- 5,462 automated protocol checks passed; 27 synthetic transfer sessions recovered all 7,488 parameters.
-- Linked AVR image: 245,232 bytes flash; 5,638 bytes static SRAM. Bare-MCU initialization reported 1,954 bytes free RAM.
-- No verified full Mission Planner/QGroundControl compatibility, MAVLink 2 writes, mission handling, signing, physical failsafe or flight validation.
+Build target: **APM2 QUAD with an MS5607 barometer**. Other airframes and MS5611 need separately built and validated images.
 
-[Verified RC1 build and evidence](https://github.com/RenanEspinar/APM-ReNova/actions/runs/48975254941)
+`RENOVA_USB_V2=1` retains RC10's experimental USB MAVLink2 telemetry by default. `RENOVA_USB_V2=0` emits MAVLink1 for original configuration and mission workflows. After changing it while disarmed, close and restart Mission Planner to clear its detected protocol state. This does not add full MAVLink2 flight control.
+
+- [Functional audit](docs/RC11-functional-audit.md)
+- [Pruebas físicas e instalación en español](docs/RC11-bench-guide-es.md)
+- [Protocol contract](docs/RC11-protocol.md)
+- [Reproduction and research evidence](docs/RC11-reproduction.md)
+- [Mandatory RC10 reference, unchanged](docs/RC10-functional-audit.md)
+
+`tools/run_candidate.py` rebuilds original source, RC9, RC10 and RC11, verifies retained features/EEPROM IDs/memory, runs regression tests, checks a second clean build and archives HEX/ELF/map plus complete corresponding source. CI uploads bench artifacts; it does not publish releases or merge branches.
 
 ## Source and licensing
 
-- Upstream: [ArduPilot](https://github.com/ArduPilot/ardupilot), original authors and contributors.
-- Historical tag: ArduCopter-3.2.1, commit `03373d35c29d299356a3d80f262f335e8f100814`.
-- Exact firmware source used for the reproducible build: `36b405fb0b2b3ef77952e8c9f170dbcf1976cb30`.
-- Build recipe: `.github/workflows/renova-rc1.yml`; integration scripts under `experiments/`.
-- Original source and notices remain under their respective upstream licenses. This is not an official ArduPilot project.
+Upstream [ArduPilot](https://github.com/ArduPilot/ardupilot), original authors and contributors. Exact firmware source: `36b405fb0b2b3ef77952e8c9f170dbcf1976cb30`, identifying itself as ArduCopter 3.2.1. Historical tag reference: ArduCopter-3.2.1 / `03373d35c29d299356a3d80f262f335e8f100814`; the runner deliberately uses the pinned firmware commit.
 
-## Roadmap
-
-Physical bench verification, parameter enumeration with a real ground station, memory and latency measurements, and independent validation of the original safety behavior before any flight release.
-
-## Credits
-
-ReNova research and integration — R.E. / Andes Labs. Upstream authors retain their original attribution and license notices.
+Original licenses and attribution remain in the corresponding-source archive. New firmware integration code is GPL-3.0-or-later. ReNova is independent research by R.E. / Andes Labs, not an official ArduPilot release.

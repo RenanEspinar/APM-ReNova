@@ -30,10 +30,13 @@ static uint16_t comm_get_txspace(mavlink_channel_t) { return room; }
 #include "ardupilotmega/mavlink.h"
 static uint32_t mock_ms=0;
 static uint32_t renova_now_ms() { return mock_ms; }
+static bool mock_v2=true;
+bool renova_use_mavlink2() { return mock_v2; }
 #include "mavlink_helpers.h"
 static mavlink_message_t msg;
 static mavlink_status_t status;
 extern "C" {
+void set_usb_v2(uint8_t enabled) { mock_v2=enabled; }
 int feed(uint8_t ch,uint8_t b) {
     if (!mavlink_parse_char(ch,b,&msg,&status)) return -1;
     return msg.msgid;
