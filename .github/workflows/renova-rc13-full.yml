@@ -43,7 +43,7 @@ jobs:
           git -C "$RUNNER_TEMP/upstream" remote add origin https://github.com/ArduPilot/ardupilot.git
           git -C "$RUNNER_TEMP/upstream" fetch --depth 1 origin 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
           git -C "$RUNNER_TEMP/upstream" checkout --detach FETCH_HEAD
-      - name: Rebuild original, RC9, RC10, RC11, RC12 and RC13; run all software gates
+      - name: Rebuild RC13 and run all software gates
         run: |
           "$RUNNER_TEMP/venv/bin/python" tools/run_rc13_candidate.py \
             --upstream "$RUNNER_TEMP/upstream" --arduino "$RUNNER_TEMP/arduino" \
