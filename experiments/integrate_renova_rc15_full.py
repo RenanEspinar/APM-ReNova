@@ -48,7 +48,7 @@ patch(p,"    _rc_roll(rc_roll),","    _renova_motor_map(0xe4),\n    _rc_roll(rc_
 patch(p,"pgm_read_byte(&_motor_to_channel_map[i])","motor_channel(i)")
 p="libraries/AP_Motors/AP_MotorsMatrix.cpp"
 s=(root/p).read_text()
-assert s.count("pgm_read_byte(&_motor_to_channel_map[i])")==4
+assert s.count("pgm_read_byte(&_motor_to_channel_map[i])")==5
 s=s.replace("pgm_read_byte(&_motor_to_channel_map[i])","motor_channel(i)")
 assert s.count("RC_Channel_aux::disable_aux_channel(_motor_to_channel_map[motor_num]);")==1
 s=s.replace("RC_Channel_aux::disable_aux_channel(_motor_to_channel_map[motor_num]);","RC_Channel_aux::disable_aux_channel(motor_channel(motor_num));")
