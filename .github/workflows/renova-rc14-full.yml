@@ -1,0 +1,67 @@
+name: ReNova RC14 Full reproducible bench candidate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/renova-rc14-full.yml'
+      - 'experiments/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'requirements-lab.txt'
+  pull_request:
+    paths:
+      - '.github/workflows/renova-rc14-full.yml'
+      - 'experiments/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'requirements-lab.txt'
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host tools and pinned AVR compiler
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gawk make git g++ simavr
+          mkdir -p "$RUNNER_TEMP/legacy-avr" "$RUNNER_TEMP/arduino/hardware/arduino"
+          archive="$RUNNER_TEMP/avr-gcc-4.8.1.tar.bz2"
+          curl -fLsS --retry 2 https://downloads.arduino.cc/tools/avr-gcc-4.8.1-arduino5-x86_64-pc-linux-gnu.tar.bz2 -o "$archive"
+          echo "9054fcc174397a419ba56c4ce1bfcbcad275a6a080cc144905acc9b0351ee9cc  $archive" | sha256sum -c
+          tar -xjf "$archive" -C "$RUNNER_TEMP/legacy-avr"
+          echo "$RUNNER_TEMP/legacy-avr/avr/bin" >> "$GITHUB_PATH"
+          curl -fLsS --retry 2 https://raw.githubusercontent.com/arduino/Arduino/1.0.5/hardware/arduino/boards.txt -o "$RUNNER_TEMP/arduino/hardware/arduino/boards.txt"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -r requirements-lab.txt
+      - name: Fetch exact official source
+        run: |
+          git init "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" remote add origin https://github.com/ArduPilot/ardupilot.git
+          git -C "$RUNNER_TEMP/upstream" fetch --depth 1 origin 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
+          git -C "$RUNNER_TEMP/upstream" checkout --detach FETCH_HEAD
+      - name: Rebuild RC14 and run all software gates
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" tools/run_rc14_candidate.py \
+            --upstream "$RUNNER_TEMP/upstream" --arduino "$RUNNER_TEMP/arduino" \
+            --out "$RUNNER_TEMP/candidate"
+      - name: Preserve evidence including failed gates
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReNova-RC14-software-evidence-NOT-flight-validated
+          path: ${{ runner.temp }}/candidate/evidence/
+          if-no-files-found: warn
+      - name: Preserve bench binaries and complete corresponding source
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ReNova-RC14-Full-bench-package-NOT-flight-validated
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/candidate/firmware/
+            ${{ runner.temp }}/candidate/RC14-corresponding-source.tar.gz
+            ${{ runner.temp }}/candidate/SHA256SUMS.txt
