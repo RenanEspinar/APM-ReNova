@@ -16,6 +16,7 @@ ALLOWED={"ArduCopter/ArduCopter.pde","ArduCopter/GCS_Mavlink.pde",
     "libraries/AP_InertialSensor/AP_InertialSensor_UserInteract_MAVLink.h",
     "libraries/AP_InertialSensor/AP_InertialSensor_UserInteract_MAVLink.cpp",
     "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+    "libraries/GCS_MAVLink/GCS_Common.cpp",
     "libraries/GCS_MAVLink/include/mavlink/v1.0/common/mavlink_msg_battery_status.h",
     "libraries/GCS_MAVLink/include/mavlink/v1.0/mavlink_helpers.h"}
 FEATURES={"CAMERA":"ENABLED","MOUNT":"ENABLED","LOGGING_ENABLED":"ENABLED",
@@ -72,6 +73,13 @@ def audit(root,build,evidence,arduino):
     paths=output(["git","-C",root,"ls-files"]).splitlines()
     changed=set(output(["git","-C",root,"diff","--name-only"]).splitlines())
     check(changed<=ALLOWED,f"unexpected upstream changes: {changed-ALLOWED}")
+    # Permit only the exact read-only descriptor guard in this newly touched file.
+    common_path="libraries/GCS_MAVLink/GCS_Common.cpp"
+    original_common=output(["git","-C",root,"show",f"{UPSTREAM}:{common_path}"])
+    anchor="    // find the requested parameter\n    vp = AP_Param::find(key, &var_type);"
+    check(original_common.count(anchor)==1,"ambiguous descriptor guard anchor")
+    expected_common=original_common.replace(anchor,'    if (strcmp_P(key, PSTR("FLTMODE_CH")) == 0) return;\n'+anchor)
+    check((root/common_path).read_text()==expected_common,"unexpected changes in shared parameter handler")
     # Git hashes all tracked content; this detects edits throughout flight modes,
     # motors, failsafes, libraries and scheduler, not just selected substrings.
     manifest={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths if (root/p).is_file()}
