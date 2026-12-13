@@ -15,6 +15,13 @@ def replace(a,b):
     assert s.count(a)==1,a
     s=s.replace(a,b)
 replace("/* ReNova read-only MAVLink2 RX research probe; no flight command dispatch.","/* ReNova MAVLink2 battery configuration research probe; no flight command dispatch.")
+replace("#include <string.h>", """#include <string.h>
+#ifdef __AVR__
+#include <avr/pgmspace.h>
+#define RENOVA_KEY(name,key) (strncmp_P(name,PSTR(key),16)==0)
+#else
+#define RENOVA_KEY(name,key) (strncmp(name,key,16)==0)
+#endif""")
 replace("if(!b || b>20)","if(!b || b>23)")
 replace("if(b!=20 && b!=21)","if(b!=20 && b!=21 && b!=23)")
 replace("if(s.valid && i<20)","if(s.valid && i<23)")
@@ -24,12 +31,16 @@ replace("    memset(payload+s.len,0,n-s.len);\n    return 1;",'''    memset(payl
     if(s.id==23) {
         // Only exact battery configuration keys. No arming, failsafe or flight controls.
         const char *name = reinterpret_cast<const char *>(payload+6);
-        if (strncmp(name,"BATT_VOLT_PIN",16) &&
-            strncmp(name,"BATT_CURR_PIN",16) &&
-            strncmp(name,"BATT_VOLT_MULT",16) &&
-            strncmp(name,"BATT_AMP_PERVOLT",16) &&
-            strncmp(name,"BATT_AMP_OFFSET",16) &&
-            strncmp(name,"BATT_CAPACITY",16)) return 2;
+        float value;
+        memcpy(&value,payload,4);
+        bool allowed =
+            (RENOVA_KEY(name,"BATT_VOLT_PIN") && value==13.0f) ||
+            (RENOVA_KEY(name,"BATT_CURR_PIN") && value==12.0f) ||
+            (RENOVA_KEY(name,"BATT_VOLT_MULT") && value>=1.0f && value<=30.0f) ||
+            (RENOVA_KEY(name,"BATT_AMP_PERVOLT") && value>=1.0f && value<=100.0f) ||
+            (RENOVA_KEY(name,"BATT_AMP_OFFSET") && value>=0.0f && value<=3.3f) ||
+            (RENOVA_KEY(name,"BATT_CAPACITY") && value>=100.0f && value<=30000.0f);
+        if (!allowed) return 2;
     }
     return 1;''')
 p.write_text(s)
