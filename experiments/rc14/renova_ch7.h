@@ -6,10 +6,11 @@
 // Invalid or stale input destroys the baseline, not an emergency lockout.
 enum RenovaCh7Action { R7_NONE, R7_ARM, R7_DISARM, R7_LAND };
 struct RenovaCh7 {
-    uint32_t since;
+    uint32_t since, valid_since;
     uint8_t candidate, stable;
-    RenovaCh7() : since(0), candidate(0), stable(0) {}
-    void reset() { candidate=stable=0; }
+    bool valid_seen;
+    RenovaCh7() : since(0), valid_since(0), candidate(0), stable(0), valid_seen(false) {}
+    void reset() { candidate=stable=0; valid_seen=false; }
     static uint8_t position(uint16_t pwm) {
         if (pwm>=900 && pwm<=1200) return 1;
         if (pwm>=1400 && pwm<=1600) return 2;
@@ -19,6 +20,9 @@ struct RenovaCh7 {
     RenovaCh7Action update(uint32_t now, uint16_t pwm, bool valid, bool armed) {
         uint8_t p=position(pwm);
         if (!valid) { reset(); return R7_NONE; }
+        if (!valid_seen) { valid_seen=true; valid_since=now; }
+        // Require a stable reception window after boot or observed link loss.
+        if ((uint32_t)(now-valid_since)<2000) return R7_NONE;
         // Transition gaps cancel debounce, but do not destroy the baseline.
         if (!p) { candidate=0; return R7_NONE; }
         if (p!=candidate) { candidate=p; since=now; return R7_NONE; }
