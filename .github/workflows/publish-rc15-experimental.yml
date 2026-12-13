@@ -1,0 +1,52 @@
+name: Publish RC15 experimental prerelease
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-rc15-experimental.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify original CI run and download immutable candidate
+        run: |
+          set -euo pipefail
+          gh run view 49142306787 --json headSha,conclusion | jq -e '.headSha == "0e960e579c961a7df7f75db2e12cf7d97d41bbe2" and .conclusion == "success"'
+          mkdir -p package evidence
+          gh run download 49142306787 --name ReNova-RC15-Full-bench-package-NOT-flight-validated --dir package
+          gh run download 49142306787 --name ReNova-RC15-software-evidence-NOT-flight-validated --dir evidence
+          cd package
+          sha256sum -c SHA256SUMS.txt
+          test -s firmware/APM-ReNova-rc15-Full-MS5607.hex
+          test -s RC15-corresponding-source.tar.gz
+      - name: Publish experimental prerelease without replacing existing releases
+        run: |
+          set -euo pipefail
+          if gh release view v1.0-RC15 >/dev/null 2>&1; then
+            echo "Release already exists; no overwrite."
+            exit 0
+          fi
+          cat > notes.md <<'EOF'
+          **EXPERIMENTAL — NOT FLIGHT-QUALIFIED. Bench use only at present.**
+          
+          Independent research firmware for APM 2.x, based on ArduCopter 3.2.1. RC15 adds scoped MAVLink 2 interoperability and configurable quad motor mapping. The attached image targets the MS5607 hardware variant; verify board compatibility.
+          
+          The initial physical flight attempt ended in a crash. A subsequent approximately 20 cm lift was reported with substantial vibration. No usable flight logs or measured flight performance are available. Do not treat this as a stable flight release.
+          
+          Included: verified HEX, ELF, linker map, complete corresponding source, SHA256 checksums and automated test evidence. Keep original licensing and notices.
+          
+          [Successful CI](https://github.com/RenanEspinar/APM-ReNova/actions/runs/49142306787) · [Physical observations](https://github.com/RenanEspinar/APM-ReNova/blob/fix/rc15-motor-map/evidence/RC15-preliminary-first-lift-2026-12-13.md) · [Community validation request](https://github.com/RenanEspinar/APM-ReNova/issues/4).
+          
+          Experienced reviewers are invited to reproduce bench results and help define a controlled flight-validation plan once outstanding safety and hardware issues are resolved.
+          EOF
+          tar -czf RC15-software-evidence.tar.gz -C evidence .
+          # Preserve original relative paths for manifest verification.
+          tar -czf RC15-verified-bench-package.tar.gz -C package .
+          gh release create v1.0-RC15 --target 0e960e579c961a7df7f75db2e12cf7d97d41bbe2 --prerelease --title "ReNova v1.0-RC15 — Experimental / Not Flight Qualified" --notes-file notes.md package/firmware/APM-ReNova-rc15-Full-MS5607.hex package/RC15-corresponding-source.tar.gz package/SHA256SUMS.txt RC15-verified-bench-package.tar.gz RC15-software-evidence.tar.gz
