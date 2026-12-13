@@ -65,7 +65,7 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" experiments/test_renova_rc1.py upstream "$RUNNER_TEMP/evidence/integration-rc1"
           "$RUNNER_TEMP/venv/bin/python" experiments/parameter_transfer_lab.py upstream "$RUNNER_TEMP/evidence/parameter-lab"
           # Temporary bench-only variant: exclude optional camera and gimbal code.
-          sed -i 's/^# define CAMERA        ENABLED/# define CAMERA        DISABLED/; s/^# define MOUNT         ENABLED/# define MOUNT         DISABLED/' upstream/ArduCopter/config.h
+          sed -i 's/^[[:space:]]*# define CAMERA[[:space:]]*ENABLED/# define CAMERA        DISABLED/; s/^[[:space:]]*# define MOUNT[[:space:]]*ENABLED/# define MOUNT         DISABLED/' upstream/ArduCopter/config.h
           sed -i 's/ReNova RC4 ADC"/ReNova RC4 Lite ADC"/' upstream/ArduCopter/ArduCopter.pde
           grep -F "# define CAMERA        DISABLED" upstream/ArduCopter/config.h
           grep -F "# define MOUNT         DISABLED" upstream/ArduCopter/config.h
