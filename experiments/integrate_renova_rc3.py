@@ -18,7 +18,7 @@ replace("/* ReNova read-only MAVLink2 RX research probe; no flight command dispa
 replace("#include <string.h>", """#include <string.h>
 #ifdef __AVR__
 #include <avr/pgmspace.h>
-#define RENOVA_KEY(name,key) (strncmp_P(name,PSTR(key),16)==0)
+#define RENOVA_KEY(name,key) (strncmp_P(name,reinterpret_cast<const char *>(PSTR(key)),16)==0)
 #else
 #define RENOVA_KEY(name,key) (strncmp(name,key,16)==0)
 #endif""")
