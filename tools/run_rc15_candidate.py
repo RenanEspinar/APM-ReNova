@@ -27,6 +27,7 @@ def run(args,log,cwd=REPO,timeout=600):
     with log.open("w") as f:
         result=subprocess.run([str(x) for x in args],cwd=cwd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
     if result.returncode:
+        print(log.read_text()[-12000:],flush=True)
         raise RuntimeError(f"Command failed ({result.returncode}); see {log}")
 
 def main():
