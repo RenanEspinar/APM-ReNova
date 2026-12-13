@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "candidate": "ReNova 1.0 RC11 Full",
+  "firmware_sha256": "491d7c8463fe68bde1a428cd8e857ec12c9b441a33881d85d740026f54f8a528",
+  "status": "pending",
+  "hardware": {
+    "board": null,
+    "barometer": null,
+    "gps": null,
+    "receiver": null,
+    "power": null
+  },
+  "gcs": {
+    "name": "Mission Planner",
+    "version": null
+  },
+  "operator": null,
+  "started_at": null,
+  "tests": [
+    {
+      "id": "H01",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H02",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H03",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H04",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H05",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H06",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H07",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H08",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H09",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H10",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H11",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H12",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H13",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H14",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H15",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H16",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    },
+    {
+      "id": "H17",
+      "status": "pending",
+      "trials": [],
+      "raw_evidence": [],
+      "observed": null,
+      "deviation": null
+    }
+  ],
+  "flight_validated": false
+}

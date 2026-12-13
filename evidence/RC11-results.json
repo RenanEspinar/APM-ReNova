@@ -1,0 +1,177 @@
+{
+  "candidate": "ReNova 1.0 RC11 Full",
+  "validation": "software only; physical gates pending",
+  "comparison": {
+    "baseline": {
+      "flash_bytes": 243698,
+      "static_sram_bytes": 5621,
+      "hex": {
+        "programmed_bytes": 243698,
+        "highest_address": 243697,
+        "application_limit": 253952,
+        "headroom": 10254,
+        "sha256": "fe016806239014ffa7658446c026d6366bb9002733733a0f30cc7d7d32200bd9"
+      },
+      "emulator": {
+        "exit_code": 124,
+        "initial_free_ram_reported": 1971,
+        "scope": "bare MCU startup messages only; no sensor models, peak stack or successful flight boot"
+      }
+    },
+    "rc9": {
+      "flash_bytes": 246818,
+      "static_sram_bytes": 5642,
+      "hex": {
+        "programmed_bytes": 246818,
+        "highest_address": 246817,
+        "application_limit": 253952,
+        "headroom": 7134,
+        "sha256": "32a336929e81a91a6414ab883b8eb2b0f3af22f7652eb4617e0b9ebbbfdfb79a"
+      },
+      "emulator": {
+        "exit_code": 124,
+        "initial_free_ram_reported": 1950,
+        "scope": "bare MCU startup messages only; no sensor models, peak stack or successful flight boot"
+      }
+    },
+    "rc10": {
+      "flash_bytes": 247674,
+      "static_sram_bytes": 5642,
+      "hex": {
+        "programmed_bytes": 247674,
+        "highest_address": 247673,
+        "application_limit": 253952,
+        "headroom": 6278,
+        "sha256": "eaa1f40d2d2a652e8543243c027e288766f2f980e9ff9dda041136211f80d9ae"
+      },
+      "emulator": {
+        "exit_code": 124,
+        "initial_free_ram_reported": 1950,
+        "scope": "bare MCU startup messages only; no sensor models, peak stack or successful flight boot"
+      }
+    },
+    "rc11": {
+      "flash_bytes": 250208,
+      "static_sram_bytes": 5646,
+      "hex": {
+        "programmed_bytes": 250208,
+        "highest_address": 250207,
+        "application_limit": 253952,
+        "headroom": 3744,
+        "sha256": "491d7c8463fe68bde1a428cd8e857ec12c9b441a33881d85d740026f54f8a528"
+      },
+      "emulator": {
+        "exit_code": 124,
+        "initial_free_ram_reported": 1946,
+        "scope": "bare MCU startup messages only; no sensor models, peak stack or successful flight boot"
+      },
+      "audit": {
+        "upstream": "36b405fb0b2b3ef77952e8c9f170dbcf1976cb30",
+        "tracked_source_files": 1823,
+        "changed_tracked_files": [
+          "ArduCopter/ArduCopter.pde",
+          "ArduCopter/GCS_Mavlink.pde",
+          "ArduCopter/Parameters.h",
+          "ArduCopter/Parameters.pde",
+          "libraries/AP_Baro/AP_Baro_MS5611.cpp",
+          "libraries/AP_GPS/AP_GPS.cpp",
+          "libraries/AP_InertialSensor/AP_InertialSensor_UserInteract_MAVLink.cpp",
+          "libraries/AP_InertialSensor/AP_InertialSensor_UserInteract_MAVLink.h",
+          "libraries/GCS_MAVLink/GCS_MAVLink.cpp",
+          "libraries/GCS_MAVLink/include/mavlink/v1.0/common/mavlink_msg_battery_status.h",
+          "libraries/GCS_MAVLink/include/mavlink/v1.0/mavlink_helpers.h"
+        ],
+        "unchanged_tracked_files": 1812,
+        "features": {
+          "CAMERA": "ENABLED",
+          "MOUNT": "ENABLED",
+          "LOGGING_ENABLED": "ENABLED",
+          "AUTOTUNE_ENABLED": "ENABLED",
+          "POSHOLD_ENABLED": "ENABLED",
+          "AC_FENCE": "ENABLED",
+          "CONFIG_SONAR": "ENABLED",
+          "CLI_ENABLED": "DISABLED",
+          "AC_RALLY": "DISABLED",
+          "PARACHUTE": "DISABLED",
+          "FRSKY_TELEM_ENABLED": "DISABLED",
+          "OPTFLOW": "DISABLED",
+          "SPRAYER": "DISABLED",
+          "EPM_ENABLED": "DISABLED",
+          "AP_TERRAIN_AVAILABLE": "0",
+          "MAIN_LOOP_RATE": "100",
+          "MAVLINK_MAX_PAYLOAD_LEN": "104",
+          "INS_MAX_INSTANCES": "1"
+        },
+        "required_linked_symbols": [
+          "AP_Camera::trigger_pic(",
+          "AP_Mount::update_mount_position(",
+          "AP_Mission::update(",
+          "DataFlash_APM2::",
+          "AP_GPS_UBLOX::read(",
+          "AP_InertialSensor::calibrate_accel(",
+          "AP_InertialSensor_UserInteract_MAVLink::blocking_read(",
+          "pre_arm_checks(",
+          "arm_checks(",
+          "failsafe_check(",
+          "set_failsafe_radio(",
+          "autotune_attitude_control(",
+          "set_mode(",
+          "one_hz_loop(",
+          "three_hz_loop("
+        ],
+        "eeprom_existing_ids_preserved": 186,
+        "new_parameter_id": 119,
+        "flash_bytes": 250208,
+        "static_sram_bytes": 5646,
+        "sram_before_heap_stack": 2546,
+        "stack_peak_measured": false,
+        "hex": {
+          "programmed_bytes": 250208,
+          "highest_address": 250207,
+          "application_limit": 253952,
+          "headroom": 3744,
+          "sha256": "491d7c8463fe68bde1a428cd8e857ec12c9b441a33881d85d740026f54f8a528"
+        },
+        "flight_validated": false
+      }
+    }
+  },
+  "protocol": {
+    "rc11_additional_wire_checks": 70608,
+    "random_bytes": 500000,
+    "length_flag_combinations": 65536,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "seed": "0x52454e4f",
+    "hardware_tested": false,
+    "leak_sanitizer": false,
+    "note": "Includes earlier RC7-9 suite separately; not independent flight trials."
+  },
+  "calibration": {
+    "calibration_assertions": 154,
+    "mock_time": true,
+    "physical_imu": false,
+    "sanitizers": [
+      "address",
+      "undefined"
+    ]
+  },
+  "barometer": {
+    "datasheet_example_pressure_pa": 110002.9375,
+    "datasheet_example_temperature_c": 20.002283096313477,
+    "synthetic_cases": 3612,
+    "max_float_error_pa": 0.031715297751361504,
+    "max_float_error_c": 5.656480794868912e-06,
+    "scope": "host float arithmetic only; no sensor, timing, or flight validation"
+  },
+  "repeatability": {
+    "identical_hex": true,
+    "first": "491d7c8463fe68bde1a428cd8e857ec12c9b441a33881d85d740026f54f8a528",
+    "second": "491d7c8463fe68bde1a428cd8e857ec12c9b441a33881d85d740026f54f8a528",
+    "scope": "two clean local builds, different paths, same toolchain and source"
+  },
+  "hardware_tested": false,
+  "flight_validated": false
+}
