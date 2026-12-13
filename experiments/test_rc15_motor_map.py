@@ -17,7 +17,7 @@ exe=out/"map_test"
 subprocess.run(["c++","-std=c++11","-Wall","-Werror",str(src),"-o",str(exe)],check=True)
 subprocess.run([str(exe.resolve())],check=True)
 matrix=(root/"libraries/AP_Motors/AP_MotorsMatrix.cpp").read_text()
-assert matrix.count("motor_channel(i)")==4
+assert matrix.count("motor_channel(i)")==5
 assert "disable_aux_channel(motor_channel(motor_num))" in matrix
 assert "motor_channel(i), _rc_throttle.radio_in" in (root/"libraries/AP_Motors/AP_Motors_Class.cpp").read_text()
 ctx=runpy.run_path(str(pathlib.Path(__file__).with_name("test_renova_rc13_full.py")),run_name="__main__")
