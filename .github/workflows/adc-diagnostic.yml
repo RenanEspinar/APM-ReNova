@@ -1,0 +1,33 @@
+name: ReNova independent ADC diagnostic
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/adc-diagnostic.yml'
+      - 'experiments/adc_diagnostic.c'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install AVR compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-avr avr-libc binutils-avr
+      - name: Compile diagnostic
+        run: |
+          mkdir -p dist
+          avr-gcc -mmcu=atmega2560 -Os -std=gnu99 -Wall -Wextra -Werror experiments/adc_diagnostic.c -o dist/ReNova_ADC.elf
+          avr-objcopy -O ihex -R .eeprom dist/ReNova_ADC.elf dist/ReNova_ADC.hex
+          avr-size -A dist/ReNova_ADC.elf | tee dist/size.txt
+          cp experiments/adc_diagnostic.c dist/
+          cd dist
+          sha256sum ReNova_ADC.hex > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ReNova-ADC-bench-only
+          path: dist/
+          if-no-files-found: error
