@@ -10,23 +10,25 @@ Independent experimental research on ground-station interoperability of legacy A
 
 RC15 extends the legacy APM 2.x firmware with scoped MAVLink 2 interoperability, calibration compatibility improvements and boot-latched configurable quad motor output mapping (`RN_MOT_MAP`, 24 permutations). The legacy MAVLink 1 paths are retained.
 
-### Verified resource footprint
+### Original ArduCopter 3.2.1 vs ReNova RC15
 
-Target: ATmega2560 at 16 MHz, 256 KiB flash (248 KiB application budget), 8 KiB SRAM. Results from the successful RC14/RC15 CI builds using AVR-GCC 4.8.1.
+Target: ATmega2560 at 16 MHz, 256 KiB flash (248 KiB application budget), 8 KiB SRAM. Both are actual linked APM2 Quad builds of the same pinned upstream revision using AVR-GCC 4.8.1. The historical stock build used default compiler flags; RC15 used explicit -Os, fixed random seed and stack-usage reporting. This is a measured build comparison, not a strictly flag-matched benchmark.
 
-| Metric | RC14 | RC15 |
-|---|---:|---:|
-| Application flash | 252,006 B | 252,578 B (99.46% of budget) |
-| Remaining application flash | 1,946 B | 1,374 B |
-| Static SRAM | 5,665 B | 5,668 B (69.19%) |
-| SRAM before runtime stack/heap | 2,527 B | 2,524 B |
-| Configured main loop | 100 Hz | 100 Hz |
+| Metric | Original 3.2.1 | ReNova RC15 | Change |
+|---|---:|---:|---:|
+| Application flash | 243,698 B (95.96%) | 252,578 B (99.46%) | +8,880 B (+3.64%) |
+| Remaining application flash | 10,254 B | 1,374 B | -8,880 B |
+| Static SRAM | 5,621 B (68.62%) | 5,668 B (69.19%) | +47 B (+0.84%) |
+| SRAM before runtime stack/heap | 2,571 B | 2,524 B | -47 B |
+| Configured main loop | 100 Hz | 100 Hz | unchanged |
+| CPU clock (nominal) | 16 MHz | 16 MHz | unchanged |
+| MAVLink 2 | No native support | Scoped USB interoperability | Added |
+| Quad motor output mapping | Fixed | 24 selectable permutations | Added |
+| Physical CPU load / jitter | Not measured | Not measured | Unknown |
 
-The motor mapping candidate adds 572 B of flash and 3 B of static SRAM relative to RC14. CI verified two byte-identical clean builds, 186 preserved EEPROM IDs, and 17 modified tracked upstream files out of 1,823. The physical flash write/readback also succeeded (252,578 B, operator-reported).
+ReNova adds functionality within the AVR memory budget; it does **not** demonstrate lower CPU load or faster execution. The flash headroom is now very limited. RC15 passed two clean byte-identical builds and preserved 186 existing EEPROM IDs. A separate RC14 comparison isolates the motor mapping increment (+572 B flash, +3 B static SRAM).
 
-**CPU load, actual loop timing/jitter, peak stack usage and flight performance remain unmeasured.** The 100 Hz loop configuration implies a nominal 10 ms period, not a demonstrated real-time deadline. We are collecting scheduler-load telemetry and need independent timing measurements.
-
-[Detailed resource evidence and methodology](evidence/rc15/resource-and-cpu-evidence.md) · [Raw RC15 audit JSON](evidence/rc15/audit-ci.json) · [Raw RC14 audit JSON](evidence/rc15/rc14-reference-audit-ci.json)
+[Original CI run](https://github.com/RenanEspinar/APM-ReNova/actions/runs/48954351991) · [RC15 CI run](https://github.com/RenanEspinar/APM-ReNova/actions/runs/49142306787) · [Raw original audit](evidence/rc15/stock-reference-ci.json) · [Raw RC15 audit](evidence/rc15/audit-ci.json) · [Detailed methodology and limits](evidence/rc15/resource-and-cpu-evidence.md)
 
 ### Firmware and source downloads
 
