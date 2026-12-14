@@ -1,0 +1,8 @@
+{
+  "flash_bytes": 243698,
+  "application_budget_conservative": 253952,
+  "static_sram_bytes": 5621,
+  "sram_bytes": 8192,
+  "remaining_before_heap_and_stack": 2571,
+  "eeprom_section_bytes": 0
+}
