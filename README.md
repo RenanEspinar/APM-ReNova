@@ -4,9 +4,9 @@ Legacy hardware. Modern connectivity.
 
 Independent experimental research on ground-station interoperability of legacy APM 2.x AVR hardware, starting with APM 2.8 and ArduCopter 3.2.1.
 
-## Current experimental candidate: v1.0-RC15
+## v1.0-RC15 — First experimental flight-tested release
 
-**Not flight-qualified. Bench testing only at present.** An initial flight attempt crashed; a subsequent approximately 20 cm lift was reported with significant vibration. Flight performance and safety have not been established.
+**First physical lift achieved — 13 December 2026.** Following a reported pitch-channel correction, the test quadcopter lifted approximately 20 cm under its own power using RC15. This is an operator-reported proof of concept. Significant vibration was observed, and an earlier attempt ended in a crash. Stable hover, quantitative flight performance and flight safety have not been established. RC15 remains an experimental prerelease, not a flight-qualified firmware; further testing must start on the bench until safety blockers are resolved.
 
 RC15 extends the legacy APM 2.x firmware with scoped MAVLink 2 interoperability, calibration compatibility improvements and boot-latched configurable quad motor output mapping (`RN_MOT_MAP`, 24 permutations). The legacy MAVLink 1 paths are retained.
 
@@ -58,7 +58,7 @@ We welcome experienced APM developers and flight-test engineers. We need repeata
 
 ## Roadmap
 
-Physical bench verification, parameter enumeration with a real ground station, memory and latency measurements, and independent validation of the original safety behavior before any flight release.
+Physical bench verification, parameter enumeration with a real ground station, memory and latency measurements, and independent validation of the original safety behavior before a stable, flight-qualified release.
 
 ## Credits
 
