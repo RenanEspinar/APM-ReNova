@@ -1,6 +1,26 @@
 # RC15 resource and CPU evidence
 
-## Verified build results — 2026-12-13
+## Original ArduCopter 3.2.1 vs RC15
+
+The unmodified upstream baseline was linked successfully on 2026-12-12 with AVR-GCC 4.8.1, Arduino 1.0.5 boards.txt and the APM2 Quad target at the same pinned upstream revision used by RC15.
+
+| Metric | Original | RC15 | Difference |
+|---|---:|---:|---:|
+| Application flash (B) | 243698 | 252578 | +8880 (+3.64%) |
+| Flash headroom (B) | 10254 | 1374 | -8880 |
+| Static SRAM (B) | 5621 | 5668 | +47 (+0.84%) |
+| SRAM before runtime stack/heap (B) | 2571 | 2524 | -47 |
+| Configured control-loop frequency (Hz) | 100 | 100 | 0 |
+| Nominal CPU frequency (MHz) | 16 | 16 | 0 |
+| Native/scoped MAVLink 2 | No | Scoped USB | Added |
+| Quad motor output mapping | Fixed | 24 permutations | Added |
+| Physical CPU utilization and timing | Unmeasured | Unmeasured | Unknown |
+
+The comparison is based on real compiled binaries, not estimates. Original CI used default optimization flags; RC15 specified -Os, -frandom-seed=renova-avr-1 and -fstack-usage explicitly. Therefore the observed size difference is not a rigorously flag-matched isolation of the firmware modifications. The original baseline also uses the upstream MS5611 barometer implementation, whereas RC15 targets MS5607. There is no demonstrated execution-speed improvement. The original bare-MCU startup reported 1971 bytes free RAM; this is not a physical peak-stack measurement.
+
+Sources: [original raw build audit](stock-reference-ci.json), [original CI job log](https://github.com/RenanEspinar/APM-ReNova/actions/runs/48954351991/job/150568726451), [RC15 CI job log](https://github.com/RenanEspinar/APM-ReNova/actions/runs/49142306787/job/151169833913). Static SRAM and flash values are derived from linked ELF sections, not the size of the textual Intel HEX file.
+
+## Incremental RC14 vs RC15 results — 2026-12-13
 
 Both variants were built by CI from the same ReNova repository commit (`0e960e579c961a7df7f75db2e12cf7d97d41bbe2`), with pinned ArduCopter upstream `36b405fb0b2b3ef77952e8c9f170dbcf1976cb30` and AVR-GCC 4.8.1.
 
