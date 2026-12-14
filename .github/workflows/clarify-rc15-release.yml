@@ -1,0 +1,48 @@
+name: Clarify RC15 first physical lift
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/clarify-rc15-release.yml']
+permissions:
+  contents: write
+jobs:
+  clarify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Update existing release notes without changing tag or assets
+        run: |
+          set -euo pipefail
+          gh release view v1.0-RC15 --json isPrerelease --jq '.isPrerelease' | grep -x true
+          cat > notes.md <<'EOF'
+          **First experimental flight-tested release — physical lift achieved on 13 December 2026.**
+
+          ReNova RC15 powered a real APM 2.8 quadcopter to an operator-reported lift of approximately 20 cm after a pitch-channel correction. Significant vibration was observed. An earlier attempt ended in a crash. This is a physical proof of concept, not stable hover or quantitative flight validation.
+
+          ### What is new
+          - Scoped MAVLink 2 interoperability over USB, with legacy MAVLink 1 paths retained.
+          - Calibration compatibility improvements and MS5607 barometer support for the target variant.
+          - Configurable quad motor output mapping: 24 permutations.
+
+          ### Measured firmware footprint
+          | Metric | Original ArduCopter 3.2.1 | RC15 |
+          |---|---:|---:|
+          | Application flash | 243,698 B | 252,578 B |
+          | Static SRAM | 5,621 B | 5,668 B |
+          | Configured control loop | 100 Hz | 100 Hz |
+
+          The compiled footprint increased by 3.64% in flash and 0.84% in static SRAM. Compiler flags differ slightly; no CPU speed or utilization improvement is claimed. See [technical evidence and methodology](https://github.com/RenanEspinar/APM-ReNova/blob/main/evidence/rc15/resource-and-cpu-evidence.md).
+
+          ### Downloads and evidence
+          The attached MS5607 HEX is the verified RC15 candidate. The corresponding source, SHA256 manifest, full bench package and software evidence are included. No binary changes have been made for this documentation update.
+
+          [Physical test report](https://github.com/RenanEspinar/APM-ReNova/blob/fix/rc15-motor-map/evidence/RC15-preliminary-first-lift-2026-12-13.md) · [CI build](https://github.com/RenanEspinar/APM-ReNova/actions/runs/49142306787) · [Community validation request](https://github.com/RenanEspinar/APM-ReNova/issues/4)
+
+          **Experimental prerelease — not flight-qualified.** We welcome independent bench validation and experienced flight-test reviewers. Further flight testing requires resolution of outstanding mechanical, electrical and safety issues, independent bench checks and a controlled test environment. Do not fly damaged hardware or bypass safety checks. Stable hover, usable flight logs, and quantitative flight performance remain unverified.
+          EOF
+          gh release edit v1.0-RC15 --title "ReNova v1.0-RC15 — First Experimental Flight-Tested Release" --notes-file notes.md --prerelease
+          gh release view v1.0-RC15 --json name,isPrerelease,url,assets --jq '{name,isPrerelease,url,assets: [.assets[].name]}'
