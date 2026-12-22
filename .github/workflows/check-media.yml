@@ -1,0 +1,23 @@
+name: Inspect RC16 recording
+on:
+  push:
+    branches: [rc16-media-check]
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: RenanEspinar/APM-ReNova
+    steps:
+      - run: |
+          set -eu
+          gh release view v1.0-RC16 --json assets --jq '.assets[] | [.name,.size,.digest] | @tsv'
+          f=PXL_20261222_213143985.5.mp4
+          gh release download v1.0-RC16 -p "$f"
+          sha256sum "$f"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,duration:format=duration,size "$f"
+          ffmpeg -v error -xerror -i "$f" -f null -
