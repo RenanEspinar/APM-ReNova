@@ -1,0 +1,36 @@
+name: Publish verified RC16 flight prerelease
+on:
+  push:
+    branches: [publish-rc16-flight]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: RenanEspinar/APM-ReNova
+    steps:
+      - name: Verify original Actions archives and publish exact candidate
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/actions/artifacts/17577309460/zip > RC16-package.zip
+          gh api repos/$GH_REPO/actions/artifacts/17579241380/zip > RC16-evidence.zip
+          echo '8842c6b6e2412290a3e3fc0cab53a32961e249934aa45a6e7af99c929e2042ec  RC16-package.zip' | sha256sum -c -
+          echo 'd52dac796bb5d19613f20877941832eb4a7989ccfb2bd164d1c42d22d53335b6  RC16-evidence.zip' | sha256sum -c -
+          unzip -q RC16-package.zip
+          sha256sum -c SHA256SUMS.txt
+          sha256sum firmware/*.hex
+          cat > notes.md <<'END'
+          ## APM-ReNova v1.0-RC16 · APM2 Quad / MS5607
+          
+          On 22 December 2026 the pilot reported the first RC16 flight and a video recording. The pilot also confirmed CH7 arming, emergency stop and post-stop lockout on the test setup. The recording and synchronized flight logs have not been reviewed. Flight duration, stability and stop latency remain unmeasured.
+          
+          **Experimental firmware.** High CH7 can stop all motors in flight. The feature defaults to off. Low inhibits arming, center requests arming after a deliberate low-to-center transition, and high replaces CH7 LAND with emergency disarm on valid RC input. Reboot after a kill. Verify receiver failsafe and switch behavior with propellers removed.
+          
+          [Configuration](https://github.com/RenanEspinar/APM-ReNova/blob/0da3835eca141660aeaa68b2c16801644b267517/RC16.md) · [Build and tests](https://github.com/RenanEspinar/APM-ReNova/actions/runs/51133106243) · [Flight media](https://github.com/RenanEspinar/APM-ReNova/tree/main/media/RC16)
+          
+          Application flash 253,022 B of 253,952 B. Static SRAM 5,682 B of 8,192 B. Two clean builds produced identical HEX files. Use the corresponding-source archive for the integrated source. The automatic GitHub source snapshots contain the integration project.
+          END
+          gh release create v1.0-RC16 --target 0da3835eca141660aeaa68b2c16801644b267517 --prerelease --title 'APM-ReNova RC16 | CH7 emergency stop and first reported flight' --notes-file notes.md firmware/*.hex RC16-corresponding-source.tar.gz SHA256SUMS.txt RC16-evidence.zip RC16-package.zip
