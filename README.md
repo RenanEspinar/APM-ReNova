@@ -1,12 +1,16 @@
 # APM-ReNova
 
-Legacy hardware. Modern connectivity.
+<div align="center">
 
-Independent experimental research on ground-station interoperability of legacy APM 2.x AVR hardware, starting with APM 2.8 and ArduCopter 3.2.1.
+**RC16 &nbsp; · &nbsp; FIRST FLIGHT &nbsp; · &nbsp; 22 DEC 2026**
 
-## RC16 · First flight recording on APM 2.8
+<a href="https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4"><img src="media/RC16/flight.gif" alt="APM 2.8 quadcopter lifting off the pavement with ReNova RC16" width="720"></a>
 
-**22 December 2026** — [Download the RC16 flight recording (MP4)](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4). The pilot supplied this recording. No synchronized logs or measured flight performance are available for this report.
+**[▶ Full flight recording · MP4 · 33 s](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4)** &nbsp; · &nbsp; [Flight record](media/RC16/) &nbsp; · &nbsp; [Performance study](research/)
+
+</div>
+
+ReNova extends ArduCopter 3.2.1 on the APM 2.8 with an ATmega2560 running at 16 MHz. The preview shows a cropped, brightness-adjusted excerpt of the original recording. No synchronized flight logs were available to quantify stability.
 
 [Download RC16 HEX](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/APM-ReNova-rc16-Full-MS5607.hex) · [Release, source and evidence](https://github.com/RenanEspinar/APM-ReNova/releases/tag/v1.0-RC16) · [Video and photos](media/RC16/) · [CH7 settings](RC16.md)
 
