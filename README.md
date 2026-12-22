@@ -4,6 +4,24 @@ Legacy hardware. Modern connectivity.
 
 Independent experimental research on ground-station interoperability of legacy APM 2.x AVR hardware, starting with APM 2.8 and ArduCopter 3.2.1.
 
+## RC16 · First reported flight with CH7 emergency stop
+
+**22 December 2026** — The pilot reported a flight with RC16 and recorded video. Footage and photos are pending upload. No synchronized logs or measured flight performance are available for this report.
+
+[Download RC16 HEX](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/APM-ReNova-rc16-Full-MS5607.hex) · [Release, source and evidence](https://github.com/RenanEspinar/APM-ReNova/releases/tag/v1.0-RC16) · [Video and photos](media/RC16/) · [CH7 settings](RC16.md)
+
+**Experimental APM2 Quad / MS5607 build.** CH7 control is off by default. With the feature enabled, low inhibits arming, center requests arming after low, and high can stop all motors in flight. Emergency disarm locks out rearming until reboot. Verify radio failsafe and switch travel with propellers removed.
+
+| Linked resources | Original 3.2.1 | RC15 | RC16 |
+|---|---:|---:|---:|
+| Flash (B) | 243,698 | 252,578 | 253,022 |
+| Free application flash (B) | 10,254 | 1,374 | 930 |
+| Static SRAM (B) | 5,621 | 5,668 | 5,682 |
+
+RC16 adds 444 B of flash and 14 B of static SRAM over RC15. CPU utilization and control-loop jitter remain unmeasured. [Reproducible build](https://github.com/RenanEspinar/APM-ReNova/actions/runs/51133106243) · [Exact integration source](https://github.com/RenanEspinar/APM-ReNova/tree/0da3835eca141660aeaa68b2c16801644b267517)
+
+Independent bench reports are welcome in [Issues](https://github.com/RenanEspinar/APM-ReNova/issues). Include board revision, receiver model, CH7 PWM at each position, failsafe behavior and firmware hash. Remove location data before sharing logs.
+
 ## v1.0-RC15 — First experimental flight-tested release
 
 **First physical lift achieved — 13 December 2026.** Following a reported pitch-channel correction, the test quadcopter lifted approximately 20 cm under its own power using RC15. This is an operator-reported proof of concept. Significant vibration was observed, and an earlier attempt ended in a crash. Stable hover, quantitative flight performance and flight safety have not been established. RC15 remains an experimental prerelease, not a flight-qualified firmware; further testing must start on the bench until safety blockers are resolved.
