@@ -1,34 +1,28 @@
-name: Publish RC16 research supplement
+name: Inspect RC16 recording
 on:
   push:
     branches: [rc16-media-check]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  supplement:
+  media:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: RenanEspinar/APM-ReNova
     steps:
       - run: |
-          set -euo pipefail
-          gh release view v1.0-RC16 --json assets --jq '.assets[].name' | grep -Fx 'PXL_20261222_213143985.5.mp4'
-          gh api repos/$GH_REPO/zipball/3559644e61c032c660b72a2452a5af12eee2d4fc > source.zip
-          unzip -q source.zip '*/research/*'
-          mv */research .
-          zip -qr RC16-research.zip research
-          gh release upload v1.0-RC16 RC16-research.zip
-          gh release view v1.0-RC16 --json body -q .body > old.md
-          cat > notes.md <<'END'
-          ## Flight recording and performance research
-          [Download the original MP4](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4) · [Research data and figures](https://github.com/RenanEspinar/APM-ReNova/tree/main/research) · [Download the supplement](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/RC16-research.zip)
-
-          A performance paper is in preparation. Six builds trace flash and static SRAM from ArduCopter 3.2.1 through RC16. The RC15 bench snapshot shows a front–rear command difference of +169.5 µs at −18.1° pitch. The recording is from RC16. No synchronized flight logs are available to quantify stability, CPU utilization or stop latency.
-
-          ![Remaining flash and SRAM](https://raw.githubusercontent.com/RenanEspinar/APM-ReNova/3559644e61c032c660b72a2452a5af12eee2d4fc/research/resources.svg)
-
-          END
-          sed 's/The recording and synchronized flight logs have not been reviewed. //g' old.md >> notes.md
-          gh release edit v1.0-RC16 --notes-file notes.md
-          gh release view v1.0-RC16 --json assets --jq '.assets[].name'
+          set -eu
+          gh release view v1.0-RC16 --json assets --jq '.assets[] | [.name,.size,.digest] | @tsv'
+          f=PXL_20261222_213143985.5.mp4
+          gh release download v1.0-RC16 -p "$f"
+          sha256sum "$f"
+          python3 -m venv /tmp/av
+          /tmp/av/bin/pip -q install av
+          /tmp/av/bin/python - <<'PY'
+          import av
+          c=av.open('PXL_20261222_213143985.5.mp4')
+          v=c.streams.video[0]
+          print('duration=',c.duration/av.time_base, 'width=',v.width,'height=',v.height,'frame_rate=', v.average_rate,'codec_name=',v.name)
+          print('decoded frames=',sum(1 for frame in c.decode(video=0)))
+          PY
