@@ -76,5 +76,5 @@ patch(p,"        if (!allowed) return 2;", """        if (!allowed && RENOVA_KEY
             allowed=value>=0 && value<=23 && value==(uint8_t)value;
         }
         if (!allowed) return 2;""")
-patch("ArduCopter/ArduCopter.pde","ReNova RC14 Full","ReNova RC15 Full")
+patch("ArduCopter/ArduCopter.pde","ReNova RC14 Full","ReNova RC16 Full")
 print("RC15: 24 atomic motor permutations, startup-only; profile 7 = OUT2,1,4,3.")

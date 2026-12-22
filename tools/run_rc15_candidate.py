@@ -71,7 +71,7 @@ def main():
             "static_sram_bytes":sum(sizes.get(k,0) for k in (".data",".bss",".noinit")),
             "hex":read_hex(build/"ArduCopter.hex")}
         for suffix in ("hex","elf","map"):
-            shutil.copy2(build/f"ArduCopter.{suffix}",firmware/f"APM-ReNova-{v}-Full-{'MS5611' if v=='baseline' else 'MS5607'}.{suffix}")
+            shutil.copy2(build/f"ArduCopter.{suffix}",firmware/f"APM-ReNova-{'rc16' if v=='rc15' else v}-Full-{'MS5611' if v=='baseline' else 'MS5607'}.{suffix}")
         # A timeout is expected: only explicit startup text constitutes this smoke check.
         log=ev/"emulation.log"
         with log.open("w") as f:

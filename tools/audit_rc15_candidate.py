@@ -96,7 +96,9 @@ def audit(root,build,evidence,arduino):
     check(new_ids["k_param_renova_fltmode_ch"]==207 and 207 not in old_ids.values(),"invalid flight mode descriptor ID")
     check(new_ids["k_param_renova_ch7_arm"]==208 and 208 not in old_ids.values(),"invalid CH7 key")
     check(new_ids["k_param_renova_mot_map"]==209 and 209 not in old_ids.values(),"invalid motor map key")
-    check(set(new_ids)-set(old_ids)=={"k_param_renova_usb_v2","k_param_renova_fltmode_ch","k_param_renova_ch7_arm","k_param_renova_mot_map"},"unexpected EEPROM additions")
+    for key,number in {"k_param_rn7_lo":120,"k_param_rn7_min":121,"k_param_rn7_max":122,"k_param_rn7_cut":123,"k_param_rn7_ms":124}.items():
+        check(new_ids[key]==number and number not in old_ids.values(),"CH7 EEPROM collision")
+    check(set(new_ids)-set(old_ids)=={"k_param_renova_usb_v2","k_param_renova_fltmode_ch","k_param_renova_ch7_arm","k_param_renova_mot_map","k_param_rn7_lo","k_param_rn7_min","k_param_rn7_max","k_param_rn7_cut","k_param_rn7_ms"},"unexpected EEPROM additions")
     check("k_format_version = 120;" in current,"EEPROM format changed")
     check("ArduCopter/switches.pde" not in changed,"original RC5 switch logic changed")
     (evidence/"parameter-ids.json").write_text(json.dumps(new_ids,sort_keys=True,indent=2)+"\n")
@@ -129,7 +131,7 @@ def audit(root,build,evidence,arduino):
     result={"upstream":UPSTREAM,"tracked_source_files":len(manifest),"changed_tracked_files":sorted(changed),
         "unchanged_tracked_files":len(manifest)-len(changed),"features":FEATURES,
         "required_linked_symbols":required,"eeprom_existing_ids_preserved":len(old_ids),
-        "new_parameter_ids":[119,207,208,209],"flash_bytes":flash,"static_sram_bytes":static,
+        "new_parameter_ids":[119,120,121,122,123,124,207,208,209],"flash_bytes":flash,"static_sram_bytes":static,
         "sram_before_heap_stack":8192-static,"stack_peak_measured":False,
         "hex":read_hex(build/"ArduCopter.hex"),"flight_validated":False}
     (evidence/"audit.json").write_text(json.dumps(result,indent=2)+"\n")
