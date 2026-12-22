@@ -3,7 +3,7 @@
 import pathlib, subprocess, sys, itertools
 here=pathlib.Path(__file__).resolve().parent
 root=pathlib.Path(sys.argv[1]).resolve()
-subprocess.run([sys.executable,str(here/"integrate_renova_rc14_full.py"),str(root)],check=True)
+subprocess.run([sys.executable,str(here/"integrate_renova_rc16_full.py"),str(root)],check=True)
 
 def patch(path,old,new):
     p=root/path

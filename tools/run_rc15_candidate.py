@@ -100,7 +100,7 @@ def main():
             "scope":"two clean local builds, different paths, same toolchain and source"}
         (ev/"repeatability.json").write_text(json.dumps(repeat,indent=2)+"\n")
         if not same:raise RuntimeError("Clean rebuild changed firmware bytes; inspect repeatability.json")
-        for script,folder in [("test_renova_rc13_full.py","protocol"),("test_rc14_switch.py","switch"),("test_rc15_motor_map.py","motor-map"),("test_rc12_calibration.py","calibration"),
+        for script,folder in [("test_renova_rc13_full.py","protocol"),("test_rc16_switch.py","switch"),("test_rc15_motor_map.py","motor-map"),("test_rc12_calibration.py","calibration"),
             ("test_renova_rc1.py","telemetry"),("test_ms5607_compensation.py","barometer"),
             ("test_renova_rc5_lite.py","battery"),("parameter_transfer_lab.py","parameter-lab")]:
             run([sys.executable,REPO/"experiments"/script,src,ev/folder],ev/(folder+".log"))

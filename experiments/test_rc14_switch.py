@@ -19,11 +19,10 @@ int main() {
     hold(s,4500,5400,1516,false);
     assert(s.update(5400,1516,true,false)==R7_ARM);
     hold(s,5500,6000,1516,true);
-    hold(s,6000,6500,1000,true);
-    assert(s.update(6500,1906,false,true)==R7_NONE);
-    assert(s.update(6510,1906,true,true)==R7_DISARM);
-    assert(s.update(6520,1906,true,false)==R7_NONE);
-    assert(s.update(6530,1906,true,true,1200,1400,1600,1950)==R7_NONE);
+    hold(s,6000,6300,2017,true);
+    assert(s.update(6300,2017,true,true)==R7_LAND);
+    hold(s,6400,6700,1006,true);
+    assert(s.update(6700,1006,true,true)==R7_DISARM);
     assert(s.update(6800,1006,false,false)==R7_NONE);
     hold(s,6900,11000,1516,false); // reconnect in arm position
     assert(s.update(11000,1006,true,false)==R7_NONE);
@@ -34,14 +33,6 @@ int main() {
     hold(s,16000,16500,1516,false);
     assert(s.update(16500,1516,false,false)==R7_NONE);
     hold(s,16600,21000,1516,false);
-    RenovaCh7 custom;
-    for(unsigned t=0;t<2500;t+=10) assert(custom.update(t,1000,true,false)==R7_NONE);
-    for(unsigned t=2500;t<3000;t+=10) assert(custom.update(t,1500,true,false,1200,1400,1600,1800,500)==R7_NONE);
-    assert(custom.update(3000,1500,true,false,1200,1400,1600,1800,500)==R7_ARM);
-    for(unsigned p=900;p<=2100;p++) {
-        RenovaCh7 trial;
-        assert((trial.update(0,p,true,true)==R7_DISARM)==(p>=1800));
-    }
     RenovaCh7 wrap;
     assert(wrap.update(UINT32_MAX-1000,1006,true,false)==R7_NONE);
     assert(wrap.update(1000,1006,true,false)==R7_NONE);
