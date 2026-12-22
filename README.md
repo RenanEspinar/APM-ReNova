@@ -4,9 +4,9 @@ Legacy hardware. Modern connectivity.
 
 Independent experimental research on ground-station interoperability of legacy APM 2.x AVR hardware, starting with APM 2.8 and ArduCopter 3.2.1.
 
-## RC16 · First reported flight with CH7 emergency stop
+## RC16 · First flight recording on APM 2.8
 
-**22 December 2026** — The pilot reported a flight with RC16 and recorded video. Footage and photos are pending upload. No synchronized logs or measured flight performance are available for this report.
+**22 December 2026** — [Download the RC16 flight recording (MP4)](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4). The pilot supplied this recording. No synchronized logs or measured flight performance are available for this report.
 
 [Download RC16 HEX](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/APM-ReNova-rc16-Full-MS5607.hex) · [Release, source and evidence](https://github.com/RenanEspinar/APM-ReNova/releases/tag/v1.0-RC16) · [Video and photos](media/RC16/) · [CH7 settings](RC16.md)
 
@@ -21,6 +21,18 @@ Independent experimental research on ground-station interoperability of legacy A
 RC16 adds 444 B of flash and 14 B of static SRAM over RC15. CPU utilization and control-loop jitter remain unmeasured. [Reproducible build](https://github.com/RenanEspinar/APM-ReNova/actions/runs/51133106243) · [Exact integration source](https://github.com/RenanEspinar/APM-ReNova/tree/0da3835eca141660aeaa68b2c16801644b267517)
 
 Independent bench reports are welcome in [Issues](https://github.com/RenanEspinar/APM-ReNova/issues). Include board revision, receiver model, CH7 PWM at each position, failsafe behavior and firmware hash. Remove location data before sharing logs.
+
+## Performance study in progress
+
+[Explore all eight figures, methods and data](research/) · [Build data (CSV)](research/builds.csv) · [Bench data (CSV)](research/datos_pwm.csv)
+
+![Remaining application flash and SRAM by build](research/resources.svg)
+
+The paper in preparation examines the cost of extending ArduCopter 3.2.1 on a 16 MHz ATmega2560. The next measurements target CPU load, loop timing, stack use, telemetry latency and attitude tracking.
+
+![RC15 bench output commands](research/figures/Figura_07_pwm.jpg)
+
+At −18.1° pitch and −2.57° roll, front commands averaged 1416.5 µs and rear commands 1247 µs. This single RC15 bench sample cannot establish PID gains or RC16 flight stability.
 
 ## v1.0-RC15 — First experimental flight-tested release
 
@@ -80,4 +92,4 @@ Physical bench verification, parameter enumeration with a real ground station, m
 
 ## Credits
 
-ReNova research and integration — R.E. / Andes Labs. Upstream authors retain their original attribution and license notices.
+ReNova research and integration — Renan Andres Espinar Saavedra. Upstream authors retain their original attribution and license notices.

@@ -1,12 +1,12 @@
 # RC16 · Primer vuelo / First flight
 
-**22 de diciembre de 2026** · El piloto reportó el vuelo y su grabación. Pendiente de revisión audiovisual.
+**22 de diciembre de 2026** · El piloto reportó el vuelo y su grabación. El archivo original está disponible en la release.
 
 ## Video
 
-[Ver carpeta](video/) · [Subir video o archivo con enlace](https://github.com/RenanEspinar/APM-ReNova/upload/main/media/RC16/video)
+[Descargar PXL_20261222_213143985.5.mp4 · 88,94 MB](https://github.com/RenanEspinar/APM-ReNova/releases/download/v1.0-RC16/PXL_20261222_213143985.5.mp4)
 
-Pendiente. Si el archivo es grande, agrega un enlace al original en [video/README.md](https://github.com/RenanEspinar/APM-ReNova/edit/main/media/RC16/video/README.md).
+[Ficha técnica](video/) · [Estudio de rendimiento](../../research/)
 
 ## Fotografías
 
