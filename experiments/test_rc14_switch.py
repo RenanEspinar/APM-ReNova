@@ -34,6 +34,14 @@ int main() {
     hold(s,16000,16500,1516,false);
     assert(s.update(16500,1516,false,false)==R7_NONE);
     hold(s,16600,21000,1516,false);
+    RenovaCh7 custom;
+    for(unsigned t=0;t<2500;t+=10) assert(custom.update(t,1000,true,false)==R7_NONE);
+    for(unsigned t=2500;t<3000;t+=10) assert(custom.update(t,1500,true,false,1200,1400,1600,1800,500)==R7_NONE);
+    assert(custom.update(3000,1500,true,false,1200,1400,1600,1800,500)==R7_ARM);
+    for(unsigned p=900;p<=2100;p++) {
+        RenovaCh7 trial;
+        assert((trial.update(0,p,true,true)==R7_DISARM)==(p>=1800));
+    }
     RenovaCh7 wrap;
     assert(wrap.update(UINT32_MAX-1000,1006,true,false)==R7_NONE);
     assert(wrap.update(1000,1006,true,false)==R7_NONE);

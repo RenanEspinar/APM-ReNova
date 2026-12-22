@@ -73,10 +73,11 @@ def main():
         for suffix in ("hex","elf","map"):
             shutil.copy2(build/f"ArduCopter.{suffix}",firmware/f"APM-ReNova-{'rc16' if v=='rc15' else v}-Full-{'MS5611' if v=='baseline' else 'MS5607'}.{suffix}")
         # A timeout is expected: only explicit startup text constitutes this smoke check.
+        print("Linked image",results[v],flush=True)
         log=ev/"emulation.log"
         with log.open("w") as f:
             sim=subprocess.run(["timeout","--signal=INT","--kill-after=5s","15s","simavr","-m","atmega2560","-f","16000000",build/"ArduCopter.hex"],stdout=f,stderr=subprocess.STDOUT)
-        text=log.read_text();banner="Init ArduCopter V3.2.1"+(f" ReNova {v.upper()} Full" if v!="baseline" else "")
+        text=log.read_text();banner="Init ArduCopter V3.2.1"+(f" ReNova {'RC16' if v=='rc15' else v.upper()} Full" if v!="baseline" else "")
         if sim.returncode not in (0,124) or banner not in text or "Free RAM:" not in text:
             raise RuntimeError(f"Bare-MCU startup text absent or emulator failed: {log}")
         results[v]["emulator"]={"exit_code":sim.returncode,"initial_free_ram_reported":int(re.search(r"Free RAM:\s*(\d+)",text).group(1)),
@@ -107,7 +108,7 @@ def main():
         run([sys.executable,REPO/"experiments/mavlink2_tx_probe.py","--out",ev/"isolated-codec"],ev/"isolated-codec.log")
         run([sys.executable,REPO/"experiments/test_mavlink2_rx.py",ev/"isolated-rx"],ev/"isolated-rx.log")
         # Full corresponding source, including generated headers and licenses.
-        with tarfile.open(a.out/"RC15-corresponding-source.tar.gz","w:gz") as tar:
+        with tarfile.open(a.out/"RC16-corresponding-source.tar.gz","w:gz") as tar:
             for f in sorted(src.rglob("*")):
                 if f.is_file() and ".git" not in f.relative_to(src).parts:
                     tar.add(f,arcname="upstream/"+str(f.relative_to(src)))
@@ -118,7 +119,7 @@ def main():
             for name in ("README.md","LICENSE"):
                 if (REPO/name).exists():tar.add(REPO/name,arcname="renova/"+name)
     (evidence/"comparison.json").write_text(json.dumps(results,indent=2)+"\n")
-    files=list(firmware.iterdir())+[a.out/"RC15-corresponding-source.tar.gz"]
+    files=list(firmware.iterdir())+[a.out/"RC16-corresponding-source.tar.gz"]
     (a.out/"SHA256SUMS.txt").write_text("".join(f"{sha(f)}  {f.relative_to(a.out)}\n" for f in sorted(files)))
     print("PASS: software gates; physical validation remains pending.")
 

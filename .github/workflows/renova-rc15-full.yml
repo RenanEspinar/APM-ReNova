@@ -1,4 +1,4 @@
-name: ReNova RC15 Full reproducible bench candidate
+name: ReNova RC16 Full reproducible bench candidate
 on:
   workflow_dispatch:
   push:
@@ -43,7 +43,7 @@ jobs:
           git -C "$RUNNER_TEMP/upstream" remote add origin https://github.com/ArduPilot/ardupilot.git
           git -C "$RUNNER_TEMP/upstream" fetch --depth 1 origin 36b405fb0b2b3ef77952e8c9f170dbcf1976cb30
           git -C "$RUNNER_TEMP/upstream" checkout --detach FETCH_HEAD
-      - name: Rebuild RC15 and run all software gates
+      - name: Rebuild RC16 and run all software gates
         run: |
           "$RUNNER_TEMP/venv/bin/python" tools/run_rc15_candidate.py \
             --upstream "$RUNNER_TEMP/upstream" --arduino "$RUNNER_TEMP/arduino" \
@@ -52,16 +52,16 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ReNova-RC15-software-evidence-NOT-flight-validated
+          name: ReNova-RC16-software-evidence-NOT-flight-validated
           path: ${{ runner.temp }}/candidate/evidence/
           if-no-files-found: warn
       - name: Preserve bench binaries and complete corresponding source
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ReNova-RC15-Full-bench-package-NOT-flight-validated
+          name: ReNova-RC16-Full-bench-package-NOT-flight-validated
           if-no-files-found: error
           path: |
             ${{ runner.temp }}/candidate/firmware/
-            ${{ runner.temp }}/candidate/RC15-corresponding-source.tar.gz
+            ${{ runner.temp }}/candidate/RC16-corresponding-source.tar.gz
             ${{ runner.temp }}/candidate/SHA256SUMS.txt
